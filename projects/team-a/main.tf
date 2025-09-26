@@ -13,22 +13,26 @@ provider "azurerm" {
   tenant_id       = var.tenant_id
 }
 
+locals {
+  config = yamldecode(file("${path.module}/project.yaml"))
+}
+
 resource "azurerm_virtual_network" "vnet" {
-  name                = "vnet-team-a"
-  address_space       = var.vnet_address_space
+  name                = local.config.network.vnet_name
+  address_space       = local.config.network.vnet_address_space
   location            = var.location
   resource_group_name = var.resource_group_name
 }
 
 resource "azurerm_subnet" "subnet" {
-  name                 = "snet-team-a"
+  name                 = local.config.network.subnet_name
   resource_group_name  = var.resource_group_name
   virtual_network_name = azurerm_virtual_network.vnet.name
-  address_prefixes     = var.subnet_address_space
+  address_prefixes     = local.config.network.subnet_address_space
 }
 
 resource "azurerm_dev_center_network_connection" "network_connection" {
-  name                = "nc-team-a"
+  name                = local.config.network.network_connection_name
   dev_center_id       = var.dev_center_id
   subnet_id           = azurerm_subnet.subnet.id
   domain_join_type    = "AzureAD"
@@ -36,17 +40,19 @@ resource "azurerm_dev_center_network_connection" "network_connection" {
 }
 
 resource "azurerm_dev_center_project" "project" {
-  name                = "project-team-a"
+  name                = local.config.project_name
   dev_center_id       = var.dev_center_id
   location            = var.location
   resource_group_name = var.resource_group_name
 }
 
 resource "azurerm_dev_center_pool" "pool" {
-  name                     = "pool-team-a"
+  for_each = { for pool in local.config.pools : pool.name => pool }
+
+  name                     = each.value.name
   project_id               = azurerm_dev_center_project.project.id
   network_connection_name  = azurerm_dev_center_network_connection.network_connection.name
-  devbox_definition_name   = "dev-box-def"
+  devbox_definition_name   = each.value.devbox_definition_name
   location                 = var.location
-  local_administrator_enabled = true
+  local_administrator_enabled = each.value.local_administrator_enabled
 }

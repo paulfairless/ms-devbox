@@ -1,0 +1,13 @@
+project_name: "project-team-a"
+network:
+  vnet_name: "vnet-team-a"
+  vnet_address_space:
+    - "10.0.0.0/16"
+  subnet_name: "snet-team-a"
+  subnet_address_space:
+    - "10.0.1.0/24"
+  network_connection_name: "nc-team-a"
+pools:
+  - name: "pool-team-a"
+    devbox_definition_name: "dev-box-def"
+    local_administrator_enabled: true

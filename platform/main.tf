@@ -37,3 +37,12 @@ resource "azurerm_dev_center_dev_box_definition" "dev_box_definition" {
   sku_name            = "general_i_8c32gb256ssd_v2"
   os_storage_type     = "Ssd_256gb"
 }
+
+resource "azurerm_dev_center_dev_box_definition" "dev_box_definition_large" {
+  name                = "dev-box-def-large"
+  dev_center_id       = azurerm_dev_center.dev_center.id
+  location            = azurerm_resource_group.platform_rg.location
+  image_reference_id  = "/subscriptions/${var.subscription_id}/resourceGroups/${var.resource_group_name}/providers/Microsoft.Compute/galleries/${var.compute_gallery_name}/images/ubuntu-2004"
+  sku_name            = "general_i_16c64gb512ssd_v2"
+  os_storage_type     = "Ssd_512gb"
+}
